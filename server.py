@@ -59,7 +59,7 @@ def _get_client() -> httpx.AsyncClient:
 
 
 async def _get_json(path: str, params: dict | None = None, ui: bool = True) -> dict:
-    """GET from the INSPIRE API, turning transport failures into InspireError."""
+    """GET an INSPIRE API JSON object, enforcing its HTTP and payload contract."""
     try:
         response = await _get_client().get(
             f"{BASE_URL}/{path}",
@@ -71,11 +71,17 @@ async def _get_json(path: str, params: dict | None = None, ui: bool = True) -> d
 
     if response.status_code == 404:
         raise InspireError(f"InspireHEP has no record at /{path}.")
-    if response.status_code >= 400:
+    if not 200 <= response.status_code < 300:
         raise InspireError(
             f"InspireHEP returned HTTP {response.status_code} for /{path}."
         )
-    return response.json()
+    try:
+        payload = response.json()
+    except ValueError as error:
+        raise InspireError(f"InspireHEP returned invalid JSON for /{path}.") from error
+    if not isinstance(payload, dict):
+        raise InspireError(f"InspireHEP did not return a JSON object for /{path}.")
+    return payload
 
 
 def _abstract_limit(count: int) -> int:
