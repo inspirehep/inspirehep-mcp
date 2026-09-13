@@ -27,18 +27,12 @@ class FakeResponse:
         return self.payload
 
 
-@pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
-@pytest.mark.anyio
-async def test_returns_object_json_from_success_response(monkeypatch):
+def test_returns_object_json_from_success_response(monkeypatch):
     payload = {"hits": {"hits": []}}
     response = FakeResponse(payload=payload)
     monkeypatch.setattr(server, "_get_client", lambda: FakeClient(response))
 
-    assert await server._get_json("literature") == payload
+    assert asyncio.run(server._get_json("literature")) == payload
 
 
 def test_rejects_redirect_response(monkeypatch):
