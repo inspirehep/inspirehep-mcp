@@ -45,6 +45,21 @@ def test_counts_authors_the_serializer_left_out():
     assert summary["authors"][-1] == "et al."
 
 
+def test_reports_how_many_authors_a_paper_has():
+    summary = _build_paper_summary(
+        _hit(
+            authors=[{"full_name": f"Author, {i}"} for i in range(10)],
+            number_of_authors=2932,
+        )
+    )
+    assert summary["author_count"] == 2932
+
+
+def test_counts_the_authors_itself_when_inspire_gives_no_count():
+    summary = _build_paper_summary(_hit(authors=[{"full_name": "Witten, Edward"}]))
+    assert summary["author_count"] == 1
+
+
 def test_reports_the_collaboration_behind_a_paper():
     summary = _build_paper_summary(_hit(collaborations=[{"value": "ATLAS"}]))
     assert summary["collaborations"] == ["ATLAS"]
