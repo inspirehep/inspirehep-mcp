@@ -135,6 +135,7 @@ def _build_paper_summary(hit: dict, abstract_limit: int = MAX_ABSTRACT_CHARS) ->
         "inspire_id": inspire_id,
         "title": titles[0].get("title", "N/A"),
         "authors": _build_author_names(meta),
+        "author_count": meta.get("number_of_authors") or len(meta.get("authors") or []),
         "collaborations": [
             c.get("value") for c in meta.get("collaborations") or [] if c.get("value")
         ],
